@@ -1,0 +1,24 @@
+=== GumballZ Petit v2 - chay thu Sat 12/12/2026  2:24:44.30 === 
+Using CPython 3.12.10 interpreter at: C:\Users\hungn\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\python.exe
+Creating virtual environment at: .venv
+Resolved 14 packages in 46ms
+   Building gumballzpetitplanet @ file:///C:/Users/hungn/Downloads/GumballZ-Petit-Planet-Assistant-v2-full/GumballZ-Petit-Planet-Assistant
+      Built gumballzpetitplanet @ file:///C:/Users/hungn/Downloads/GumballZ-Petit-Planet-Assistant-v2-full/GumballZ-Petit-Planet-Assistant
+Downloading ty (15.1MiB)
+ Downloaded ty
+Prepared 2 packages in 12.09s
+Installed 14 packages in 1.10s
+ + colorama==0.4.6
+ + gumballzpetitplanet==0.1.0 (from file:///C:/Users/hungn/Downloads/GumballZ-Petit-Planet-Assistant-v2-full/GumballZ-Petit-Planet-Assistant)
+ + iniconfig==2.3.1
+ + maaagentbinary==1.0.1
+ + maafw==5.14.2
+ + numpy==1.26.4
+ + opencv-python==4.10.0.84
+ + packaging==26.4
+ + pillow==13.0.0
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + strenum==0.4.15
+ + ty==1.3.0
