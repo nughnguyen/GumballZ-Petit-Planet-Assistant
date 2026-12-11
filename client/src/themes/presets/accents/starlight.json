@@ -1,0 +1,17 @@
+{
+  "name": "starlight",
+  "label": {
+    "vi-VN": "Vàng sao Lemi",
+    "en-US": "Lemi Starlight"
+  },
+  "default": "#b57816",
+  "hover": "#966210",
+  "secondary": "#d97736",
+  "light": "#f8efd9",
+  "lightDark": "#332a18",
+  "dark": {
+    "default": "#f0c45c",
+    "hover": "#f6d47f",
+    "secondary": "#f29c64"
+  }
+}

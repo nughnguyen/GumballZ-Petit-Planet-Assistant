@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "defaultLocale": "vi",
+  "locales": {
+    "vi": {
+      "label": "Tiếng Việt",
+      "htmlLang": "vi",
+      "urlPrefix": "/docs",
+      "indexTitle": "Trung tâm tài liệu",
+      "indexDescription": "Tài liệu đầy đủ của GumballZ Petit Planet Assistant: hướng dẫn sử dụng, tính năng, giao thức và phát triển."
+    },
+    "en-us": {
+      "label": "English",
+      "htmlLang": "en",
+      "urlPrefix": "/en/docs",
+      "indexTitle": "Documentation",
+      "indexDescription": "Complete GumballZ Petit Planet Assistant docs: user manual, feature guides, protocol specs, and developer reference."
+    }
+  },
+  "sections": [
+    {
+      "id": "manual",
+      "title": {
+        "vi": "Hướng dẫn sử dụng",
+        "en-us": "User Manual"
+      },
+      "items": [
+        {
+          "slug": "manual",
+          "file": "manual/README.md",
+          "title": {
+            "vi": "Tổng quan & giao diện chính",
+            "en-us": "Overview & Main Interface"
+          },
+          "description": {
+            "vi": "Hướng dẫn sử dụng, bố cục giao diện chính và các lối vào nhanh.",
+            "en-us": "Overview of the user manual, interface layout, and quick entry points."
+          }
+        },
+        {
+          "slug": "manual/quick-start",
+          "file": "manual/quick-start.md",
+          "title": {
+            "vi": "Bắt đầu nhanh & cài đặt",
+            "en-us": "Quick Start & Install"
+          },
+          "description": {
+            "vi": "Yêu cầu hệ thống, tải/giải nén, thư viện Visual C++ và các bước chạy lần đầu.",
+            "en-us": "System requirements, download and extraction, VC++ runtime, and first-launch setup."
+          }
+        },
+        {
+          "slug": "manual/connection",
+          "file": "manual/connection.md",
+          "title": {
+            "vi": "Kết nối, màn hình & HDR",
+            "en-us": "Connection, Display & HDR"
+          },
+          "description": {
+            "vi": "Gắn cửa sổ game, cấu hình 16:9 / 16:10, HDR WGC, hành vi mất tiêu điểm và quyền quản trị.",
+            "en-us": "Window binding, 16:9 / 16:10 display profiles, HDR WGC tone mapping, focus-lost rules, and permissions."
+          }
+        },
+        {
+          "slug": "manual/features",
+          "file": "manual/features/README.md",
+          "title": {
+            "vi": "Tính năng & hàng đợi nhiệm vụ",
+            "en-us": "Features & Task Queue"
+          },
+          "description": {
+            "vi": "Preset có sẵn, thao tác hàng đợi, tự mở/đóng game, hẹn giờ và thông báo Webhook.",
+            "en-us": "Built-in presets, queue controls, auto launch/close, scheduling, and webhook notifications."
+          },
+          "children": [
+            {
+              "slug": "manual/features/daily",
+              "file": "manual/features/daily.md",
+              "title": {
+                "vi": "Nhận thưởng hằng ngày & tìm đường tự động",
+                "en-us": "Daily Claims & Auto-Navigation"
+              },
+              "description": {
+                "vi": "Hộp thư, Trung tâm sự kiện, Sổ chân Loomi, Bách khoa, Chợ Ngân Hà, mã quà tặng và tìm đường 3D.",
+                "en-us": "Mailbox, Event Center, Loomi Footprints, Encyclopedia, Galactic Bazaar, gift codes, and 3D navigation."
+              }
+            },
+            {
+              "slug": "manual/features/fishing",
+              "file": "manual/features/fishing.md",
+              "title": {
+                "vi": "Câu cá tự động",
+                "en-us": "Auto-Fishing"
+              },
+              "description": {
+                "vi": "Tuần tra bờ biển, vòng cầu Chợ Ngân Hà và câu tại điểm, lọc cá mục tiêu, cá rực rỡ và tự ăn.",
+                "en-us": "Coastal patrol, Bazaar bridge, and spot fishing modes, plus target filters, radiant catches, and auto-eat."
+              }
+            },
+            {
+              "slug": "manual/features/cooking",
+              "file": "manual/features/cooking.md",
+              "title": {
+                "vi": "Nấu ăn tự động",
+                "en-us": "Auto-Cooking"
+              },
+              "description": {
+                "vi": "Nấu liên tục tại bếp, chọn khoảng phẩm chất nguyên liệu và xử lý hộp xác nhận phẩm chất cao.",
+                "en-us": "Continuous stovetop cooking with configurable ingredient quality ranges and confirmation handling."
+              }
+            },
+            {
+              "slug": "manual/features/resident-assist",
+              "file": "manual/features/resident-assist.md",
+              "title": {
+                "vi": "Trợ lý thường trú (12 mục)",
+                "en-us": "Resident Assist (12 Items)"
+              },
+              "description": {
+                "vi": "12 công tắc hỗ trợ khám phá chạy nền, phím tắt, né hội thoại và danh sách lọc nhặt đồ.",
+                "en-us": "All 12 background exploration helpers, hotkeys, dialogue safeguards, and pickup filters."
+              }
+            },
+            {
+              "slug": "manual/features/workbenches",
+              "file": "manual/features/workbenches.md",
+              "title": {
+                "vi": "Bàn làm việc lập kế hoạch",
+                "en-us": "Planning Workbenches"
+              },
+              "description": {
+                "vi": "Bàn tính cây trồng & phân bón, lai hoa và 165 công thức nấu ăn, chạy offline.",
+                "en-us": "Offline workbenches for crops and fertilizer, flower hybridizing, and all 165 cooking recipes."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "manual/settings",
+          "file": "manual/settings.md",
+          "title": {
+            "vi": "Cài đặt, giao diện & cập nhật",
+            "en-us": "Settings, Themes & Updates"
+          },
+          "description": {
+            "vi": "Ngôn ngữ, màu giao diện, phím game, phím tắt, máy chủ web cục bộ, cập nhật và chẩn đoán.",
+            "en-us": "Appearance themes, game keybinds, hotkeys, local web server, incremental updates, and diagnostics."
+          }
+        },
+        {
+          "slug": "manual/ai-assistant",
+          "file": "manual/ai-assistant.md",
+          "title": {
+            "vi": "Trợ lý AI & kết nối MCP",
+            "en-us": "AI Assistant & MCP Setup"
+          },
+          "description": {
+            "vi": "Dùng công cụ AI của riêng bạn qua MCP stdio cục bộ để cài đặt, phân quyền và sao lưu cấu hình.",
+            "en-us": "Connect your own AI client via local stdio MCP for setup help, write guards, and config backups."
+          }
+        },
+        {
+          "slug": "manual/faq",
+          "file": "manual/faq.md",
+          "title": {
+            "vi": "Câu hỏi thường gặp & xử lý lỗi",
+            "en-us": "FAQ & Troubleshooting"
+          },
+          "description": {
+            "vi": "Lỗi nạp thư viện, màn hình đen, nhập liệu bị chặn, nhận diện câu cá, HDR, diệt virus báo nhầm và gửi log.",
+            "en-us": "Fixes for runtime errors, black capture, blocked input, fishing accuracy, HDR, antivirus alerts, and bug reports."
+          }
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "title": {
+        "vi": "Giao thức",
+        "en-us": "Protocols"
+      },
+      "items": [
+        {
+          "slug": "protocol",
+          "file": "protocol/README.md",
+          "title": {
+            "vi": "Tổng quan giao thức",
+            "en-us": "Protocol Overview"
+          },
+          "description": {
+            "vi": "Mục lục giao diện nhiệm vụ, nút pipeline và giao thức MCP.",
+            "en-us": "Index of task interface, pipeline node, and MCP protocol specs."
+          }
+        },
+        {
+          "slug": "protocol/interface-schema",
+          "file": "protocol/interface-schema.md",
+          "title": {
+            "vi": "Interface & cấu hình nhiệm vụ",
+            "en-us": "Interface & Task Schema"
+          },
+          "description": {
+            "vi": "Cấu trúc và tham chiếu đầy đủ của interface.json, tasks/*.json và options/*.json.",
+            "en-us": "Structure and complete key reference for interface.json, tasks/*.json, and options/*.json."
+          }
+        },
+        {
+          "slug": "protocol/pipeline-schema",
+          "file": "protocol/pipeline-schema.md",
+          "title": {
+            "vi": "Quy ước Pipeline & mô hình",
+            "en-us": "Pipeline & Model Spec"
+          },
+          "description": {
+            "vi": "Quy ước nút trong resource/pipeline/, tên action/recognition tùy chỉnh và danh mục mô hình ONNX.",
+            "en-us": "Pipeline node conventions, custom action/recognition names, and ONNX model manifest."
+          }
+        },
+        {
+          "slug": "protocol/mcp-protocol",
+          "file": "protocol/mcp-protocol.md",
+          "title": {
+            "vi": "Giao thức công cụ MCP",
+            "en-us": "MCP Tool Protocol"
+          },
+          "description": {
+            "vi": "Truyền thông JSON-RPC 2.0, tham số 8 công cụ và ràng buộc bảo vệ ghi của ai/mcp_server.py.",
+            "en-us": "JSON-RPC 2.0 stdio transport, all 8 tool schemas, and write-safety rules for ai/mcp_server.py."
+          }
+        }
+      ]
+    },
+    {
+      "id": "develop",
+      "title": {
+        "vi": "Phát triển",
+        "en-us": "Development"
+      },
+      "items": [
+        {
+          "slug": "develop",
+          "file": "develop/README.md",
+          "title": {
+            "vi": "Hướng dẫn cho nhà phát triển",
+            "en-us": "Developer Overview"
+          },
+          "description": {
+            "vi": "Cấu trúc thư mục mã nguồn, phiên bản công cụ và lộ trình đọc tài liệu.",
+            "en-us": "Repository layout, pinned toolchain versions, and reading path for contributors."
+          }
+        },
+        {
+          "slug": "develop/architecture",
+          "file": "develop/architecture.md",
+          "title": {
+            "vi": "Kiến trúc hệ thống",
+            "en-us": "Architecture"
+          },
+          "description": {
+            "vi": "Client Tauri/React/Rust, HDR CustomController, Python Agent, máy chủ web và ranh giới quyền riêng tư.",
+            "en-us": "Tauri/React/Rust client, HDR CustomController, Python Agent, web server, and privacy boundaries."
+          }
+        },
+        {
+          "slug": "develop/build",
+          "file": "develop/build.md",
+          "title": {
+            "vi": "Build & đóng gói tại máy",
+            "en-us": "Build & Packaging"
+          },
+          "description": {
+            "vi": "Dựng môi trường Windows x64, các hành động của build.ps1, khóa runtime và đồng bộ client cục bộ.",
+            "en-us": "Windows x64 environment setup, build.ps1 actions, locked runtimes, and local client sync."
+          }
+        },
+        {
+          "slug": "develop/custom-agent",
+          "file": "develop/custom-agent.md",
+          "title": {
+            "vi": "Phát triển Agent mở rộng",
+            "en-us": "Custom Agent Guide"
+          },
+          "description": {
+            "vi": "Viết Action / Recognition tùy chỉnh, điều khiển phối hợp, tìm đường và suy luận ONNX.",
+            "en-us": "Writing custom actions and recognitions, cooperative task control, navigation, and ONNX inference."
+          }
+        },
+        {
+          "slug": "develop/testing-and-ci",
+          "file": "develop/testing-and-ci.md",
+          "title": {
+            "vi": "Kiểm thử, CI & phát hành",
+            "en-us": "Testing, CI & Release"
+          },
+          "description": {
+            "vi": "Bộ test, release.py check, GitHub Actions, bản vá tăng dần và đồng bộ mirror.",
+            "en-us": "Unittest suite, release.py check, GitHub Actions workflows, delta patches, and mirror sync."
+          }
+        },
+        {
+          "slug": "develop/contributing",
+          "file": "develop/contributing.md",
+          "title": {
+            "vi": "Đóng góp & hướng dẫn PR",
+            "en-us": "Contributing & PR Guide"
+          },
+          "description": {
+            "vi": "Quy trình nhánh, quy ước commit, phạm vi thay đổi, nghiệm thu trong game và lưu ý giấy phép.",
+            "en-us": "Branch workflow, commit conventions, scope guidelines, in-game verification, and licensing."
+          }
+        },
+        {
+          "slug": "develop/documentation-guidelines",
+          "file": "develop/documentation-guidelines.md",
+          "title": {
+            "vi": "Quy chuẩn viết tài liệu",
+            "en-us": "Documentation Guidelines"
+          },
+          "description": {
+            "vi": "Quy ước thư mục, song ngữ vi/en, bảo trì nav.json, ảnh chụp màn hình và phong cách viết.",
+            "en-us": "Directory conventions, bilingual parity, nav.json updates, screenshots, and writing style."
+          }
+        }
+      ]
+    }
+  ],
+  "legacyManualAnchors": {
+    "vi": {
+      "bat-dau-nhanh": "manual/quick-start",
+      "yeu-cau-he-thong": "manual/quick-start",
+      "giao-dien-chinh": "manual",
+      "nhan-thuong-hang-ngay": "manual/features/daily",
+      "tim-duong-3d": "manual/features/daily",
+      "cau-ca-tu-dong": "manual/features/fishing",
+      "nau-an-tu-dong": "manual/features/cooking",
+      "tro-ly-thuong-tru": "manual/features/resident-assist",
+      "ban-lam-viec": "manual/features/workbenches",
+      "cai-dat": "manual/settings",
+      "cau-hoi-thuong-gap": "manual/faq"
+    },
+    "en-us": {
+      "quick-start": "manual/quick-start",
+      "requirements": "manual/quick-start",
+      "first-launch": "manual/quick-start",
+      "main-interface": "manual",
+      "daily-claims-rewards": "manual/features/daily",
+      "3d-auto-navigation": "manual/features/daily",
+      "auto-fishing": "manual/features/fishing",
+      "auto-cooking": "manual/features/cooking",
+      "resident-assist": "manual/features/resident-assist",
+      "built-in-planning-workbenches": "manual/features/workbenches",
+      "settings-personalization": "manual/settings",
+      "faq": "manual/faq"
+    }
+  }
+}

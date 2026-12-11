@@ -1,0 +1,19 @@
+{
+  "name": "quece",
+  "label": {
+    "vi-VN": "Xanh trời Quece",
+    "en-US": "Quece Sky"
+  },
+  "default": "#2563eb",
+  "hover": "#1d4ed8",
+  "secondary": "#e47f8e",
+  "light": "#e8f0fe",
+  "lightDark": "#1a2d40",
+  "dark": {
+    "default": "#58b2fa",
+    "hover": "#7cc4ff",
+    "secondary": "#f49ca9",
+    "cta": "#2f6feb",
+    "ctaHover": "#2660d6"
+  }
+}

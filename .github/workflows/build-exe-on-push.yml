@@ -1,0 +1,79 @@
+name: Build EXE on push
+
+# Tu dong build ban Windows x64 (zip chay ngay + bo cai .exe neu co NSIS)
+# moi khi push len main. Chi tao artifact de tai ve dung thu,
+# khong dang GitHub Release va khong tang version (viec do la cua
+# workflow "Build Windows x64" chay tay).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-exe-on-push-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Windows x64 EXE
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Exclude build directories from Windows Defender
+        shell: pwsh
+        run: |
+          try {
+            $paths = @(
+              $env:GITHUB_WORKSPACE,
+              (Join-Path $env:USERPROFILE '.cargo')
+            ) | Where-Object { $_ }
+            foreach ($p in $paths) {
+              Add-MpPreference -ExclusionPath $p -ErrorAction SilentlyContinue
+            }
+          } catch {
+            Write-Warning "Skipping Windows Defender exclusion: $_"
+          }
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: client/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+      - name: Install pinned Rust toolchain
+        shell: pwsh
+        run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client/src-tauri
+          prefix-key: v1-rust
+          cache-on-failure: false
+      - name: Build and verify release packages
+        shell: pwsh
+        env:
+          CARGO_INCREMENTAL: '0'
+        run: |
+          $compiler = uv run --no-project python -c "import sys; sys.path.insert(0, 'scripts'); import release; print(release.find_makensis() or '')"
+          if ($compiler) {
+            & $compiler /VERSION
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS compiler verification failed' }
+          } else {
+            Write-Warning 'NSIS 3 makensis.exe is unavailable; Auto mode will skip the optional setup package.'
+          }
+          ./scripts/build.ps1 -Action Package -InstallerMode Auto
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GumballZ-Petit-Planet-Assistant-Windows-x64-${{ github.sha }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,237 @@
+/** Route documents for the editor: the same declarative JSON the navigator reads. */
+
+export interface Checkpoint { name: string; province: string; region: string; x: number; y: number }
+
+export interface RoutePoint {
+  x: number;
+  y: number;
+  radius: number;
+  jump: boolean;
+  action?: string;
+  params?: Record<string, unknown>;
+}
+
+export interface RouteDocument {
+  schema_version: 3;
+  id: string;
+  title: string;
+  map: string;
+  start_radius: number;
+  timeout: number;
+  teleport?: Checkpoint;
+  points: RoutePoint[];
+}
+
+export interface RecordingEvent { kind: string; index: number; heading?: number; key?: string; hold?: number }
+
+export interface Recording {
+  map: string;
+  state: 'starting' | 'recording' | 'paused' | 'lost' | 'waiting_focus' | 'finished' | 'failed';
+  message: string;
+  started_at: string;
+  pose: { x: number; y: number; heading: number | null } | null;
+  samples: [number, number][];
+  events: RecordingEvent[];
+}
+
+export const ACTIONS = [
+  { id: '', label: 'Đi qua', color: '', hint: 'Đi qua đây, không làm thêm hành động.' },
+  { id: 'teleport', label: 'Dịch chuyển', color: '#7c6cf0', hint: 'Mở bản đồ dịch chuyển đến điểm dịch chuyển chỉ định.' },
+  { id: 'wait', label: 'Chờ', color: '#c28a2c', hint: 'Dừng lại chờ một lúc.' },
+  { id: 'collect', label: 'Thu thập', color: '#3f9d6a', hint: 'Nhặt toàn bộ vật tương tác ở đây.' },
+  { id: 'insect', label: 'Bắt côn trùng', color: '#7aa23a', hint: 'Dùng năng lực bắt côn trùng để bắt, cần đã trang bị.' },
+  { id: 'fishing', label: 'Câu cá', color: '#2f8fc4', hint: 'Hướng mặt nước tự động câu cá, cần đã trang bị năng lực.' },
+  { id: 'bottle', label: 'Chai trôi', color: '#4aa8a8', hint: 'Thử nhặt chai trôi, không có cũng tiếp tục.' },
+  { id: 'macro', label: 'Combo', color: '#d0567a', hint: 'Thực thi thao tác liên tục đặt trước.' },
+  { id: 'key', label: 'Phím', color: '#8a7f73', hint: 'Nhấn một phím game.' },
+] as const;
+
+/** Actions the agent accepts for user routes; keep in step with USER_ACTIONS in route_test.py. */
+export const SUPPORTED_ACTIONS: ReadonlySet<string> = new Set(ACTIONS.map((action) => action.id));
+
+export const MACROS = [['starsea_fall', 'Tấn công rơi tại chỗ'], ['zhaoxi_attack', 'Tấn công thanh tẩy']] as const;
+
+export const ROUTE_KEYS = [
+  ['interact', 'Tương tác／nhặt'], ['jump', 'Nhảy'], ['falling', 'Rơi nhanh'], ['attack', 'Tấn công thanh tẩy'],
+  ['capture', 'Hành động bắt côn trùng'], ['bell', 'Rung chuông'], ['ability_use', 'Dùng／kết thúc năng lực'], ['sub_ability', 'Tính năng phái sinh năng lực'],
+  ...Array.from({ length: 8 }, (_, index) => [`ability_${index+1}`, `Năng lực nhanh ${index+1}`] as const),
+] as const;
+
+// Daily-task actions that appear in built-in routes but need setup from their task.
+const TASK_ACTIONS: Record<string, string> = {
+  fishing_star: 'Câu sao', photo: 'Chụp ảnh', place: 'Đặt', music: 'Âm nhạc', chat: 'Trò chuyện',
+  delivery: 'Giao', animal: 'Động vật', minigame: 'Trò chơi nhỏ',
+};
+
+export function actionMeta(id = '') {
+  return ACTIONS.find((action) => action.id === id)
+    ?? { id, label: TASK_ACTIONS[id] ?? id, color: '#8a7f73', hint: 'Hành động này chỉ dùng trong nhiệm vụ tích hợp.' };
+}
+
+const DEFAULT_PARAMS: Record<string, Record<string, unknown>> = {
+  wait: { seconds: 3 },
+  insect: { count: 1 },
+  fishing: { cast_count: 3 },
+  macro: { id: 'starsea_fall' },
+  key: { key: 'interact', hold: 0.1, times: 1 },
+};
+
+/** Switch a point's action, keeping nothing from the old one that no longer applies. */
+export function withAction(point: RoutePoint, action: string): RoutePoint {
+  const next: RoutePoint = { x: point.x, y: point.y, radius: point.radius, jump: point.jump };
+  if (!action) return next;
+  next.action = action;
+  next.params = { ...DEFAULT_PARAMS[action] };
+  // Stopping to act needs a tighter arrival than passing through.
+  next.radius = Math.min(point.radius, 0.5);
+  return next;
+}
+
+export function newRouteId() {
+  return `route_${Date.now().toString(36)}`;
+}
+
+export function newRoute(map: string, title: string): RouteDocument {
+  return { schema_version: 3, id: newRouteId(), title, map, start_radius: 6, timeout: 900, points: [] };
+}
+
+function perpendicular(point: [number, number], start: [number, number], end: [number, number]) {
+  const dx = end[0]-start[0];
+  const dy = end[1]-start[1];
+  const length = Math.hypot(dx, dy);
+  if (!length) return Math.hypot(point[0]-start[0], point[1]-start[1]);
+  return Math.abs(dy*point[0]-dx*point[1]+end[0]*start[1]-end[1]*start[0])/length;
+}
+
+/** Douglas–Peucker over indices; the ends of each stretch always stay. */
+function keepIndices(samples: [number, number][], from: number, to: number, tolerance: number, kept: Set<number>) {
+  const stack: [number, number][] = [[from, to]];
+  while (stack.length) {
+    const [start, end] = stack.pop()!;
+    let farthest = -1;
+    let distance = tolerance;
+    for (let index = start+1; index < end; index++) {
+      const current = perpendicular(samples[index], samples[start], samples[end]);
+      if (current > distance) {
+        distance = current;
+        farthest = index;
+      }
+    }
+    if (farthest >= 0) {
+      kept.add(farthest);
+      stack.push([start, farthest], [farthest, end]);
+    }
+  }
+}
+
+// Same bound the route key action accepts.
+const MAX_KEY_TIMES = 50;
+
+function eventPoint(event: RecordingEvent): Partial<RoutePoint> {
+  switch (event.kind) {
+    case 'jump': return { jump: true };
+    case 'interact':
+    case 'collect': return { action: 'collect', params: {}, radius: 0.5 };
+    case 'wait': return { action: 'wait', params: { seconds: 3 }, radius: 0.5 };
+    case 'fall': return { action: 'macro', params: { id: 'starsea_fall' }, radius: 0.5 };
+    case 'fishing': return { action: 'fishing', radius: 0.5, params: {
+      cast_count: 3, ...(event.heading === undefined ? {} : { facing_heading: event.heading }) } };
+    case 'teleport': return { action: 'teleport', params: {}, radius: 1 };
+    case 'key': return { action: 'key', params: { key: event.key, hold: event.hold ?? 0.1, times: 1 }, radius: 0.5 };
+    default: return { radius: 0.6 };
+  }
+}
+
+/** Turn a raw recording into editable points. Pressed keys always keep their position. */
+export function pointsFromRecording(recording: Pick<Recording, 'samples' | 'events'>, tolerance: number): RoutePoint[] {
+  const { samples, events } = recording;
+  if (!samples.length) return [];
+  const anchors = [...new Set([0, samples.length-1, ...events.map((event) => event.index)])]
+    .filter((index) => index >= 0 && index < samples.length).sort((a, b) => a-b);
+  const kept = new Set(anchors);
+  for (let index = 0; index+1 < anchors.length; index++) keepIndices(samples, anchors[index], anchors[index+1], tolerance, kept);
+  const byIndex = new Map<number, RecordingEvent[]>();
+  for (const event of events) byIndex.set(event.index, [...byIndex.get(event.index) ?? [], event]);
+  const points: RoutePoint[] = [];
+  for (const index of [...kept].sort((a, b) => a-b)) {
+    const [x, y] = samples[index];
+    const base: RoutePoint = { x, y, radius: 1, jump: false };
+    const marks = byIndex.get(index) ?? [];
+    const jump = marks.some((mark) => mark.kind === 'jump');
+    const actions = marks.filter((mark) => mark.kind !== 'jump');
+    if (!actions.length) {
+      points.push({ ...base, jump });
+      continue;
+    }
+    // Several marks at one sample still run in the order they were pressed.
+    actions.forEach((mark, position) => points.push({ ...base, ...eventPoint(mark), jump: jump && position === 0 }));
+  }
+  // Repeats at one spot become one point: interact presses are one collect,
+  // which loops itself, and equal taps of a key (attacks, say) one key press
+  // counted several times.
+  const merged: RoutePoint[] = [];
+  for (const point of points) {
+    const previous = merged[merged.length-1];
+    const near = previous && Math.hypot(point.x-previous.x, point.y-previous.y) < 1;
+    if (near && point.action === 'collect' && previous.action === 'collect') continue;
+    if (near && point.action === 'key' && previous.action === 'key' && !point.jump
+      && point.params?.key === previous.params?.key && point.params?.hold === previous.params?.hold
+      && Number(previous.params?.times) < MAX_KEY_TIMES) {
+      previous.params = { ...previous.params, times: Number(previous.params?.times)+1 };
+      continue;
+    }
+    merged.push(point);
+  }
+  return merged;
+}
+
+export function routeLength(points: RoutePoint[]) {
+  let total = 0;
+  for (let index = 1; index < points.length; index++) {
+    if (points[index].action === 'teleport') continue;
+    total += Math.hypot(points[index].x-points[index-1].x, points[index].y-points[index-1].y);
+  }
+  return total;
+}
+
+export interface RouteIssue { level: 'error' | 'warn'; text: string; index?: number }
+
+// Beyond this a straight walk between two points is almost certainly a missing teleport.
+const LONG_LEG = 120;
+
+/** What would stop the route, in terms the user can fix from the editor. */
+export function routeIssues(route: RouteDocument, bounds?: { width: number; height: number }): RouteIssue[] {
+  const issues: RouteIssue[] = [];
+  if (!route.points.length) return [{ level: 'error', text: 'Chưa có điểm. Ghi một đoạn, hoặc thêm trên bản đồ.' }];
+  if (route.points.length > 1000) issues.push({ level: 'error', text: 'Điểm không thể quá 1000, có thể tăng cường độ đơn giản hóa.' });
+  if (!route.teleport) issues.push({ level: 'warn', text: 'Không có điểm dịch chuyển bắt đầu, trước khi chạy phải đứng gần điểm 1.' });
+  route.points.forEach((point, index) => {
+    if (bounds && (point.x < 0 || point.y < 0 || point.x > bounds.width || point.y > bounds.height)) {
+      issues.push({ level: 'error', index, text: `Điểm ${index+1} vượt phạm vi bản đồ.` });
+    }
+    const action = point.action ?? '';
+    if (!SUPPORTED_ACTIONS.has(action)) {
+      issues.push({ level: 'error', index, text: `Hành động «${actionMeta(action).label}» của điểm ${index+1} chỉ dùng được trong nhiệm vụ tích hợp.` });
+    }
+    if (action === 'teleport' && !point.params?.checkpoint) {
+      issues.push({ level: 'error', index, text: `Điểm ${index+1} là dịch chuyển, hãy chọn điểm dịch chuyển.` });
+    }
+    const previous = route.points[index-1];
+    if (previous && action !== 'teleport' && Math.hypot(point.x-previous.x, point.y-previous.y) > LONG_LEG) {
+      issues.push({ level: 'warn', index, text: `Điểm ${index} đến điểm ${index+1} cách nhau rất xa, có thiếu một lần dịch chuyển không?` });
+    }
+  });
+  return issues;
+}
+
+/** Checks an imported file before it enters the editor. */
+export function parseRouteFile(text: string): RouteDocument {
+  const value = JSON.parse(text.replace(/^﻿/, ''));
+  if (!value || !Array.isArray(value.points) || typeof value.map !== 'string') throw new Error('Đây không phải tệp tuyến.');
+  const points = value.points.map((point: RoutePoint) => {
+    if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) throw new Error('Trong tuyến có điểm không hợp lệ.');
+    return { ...point, radius: Number.isFinite(point.radius) ? point.radius : 1, jump: point.jump === true };
+  });
+  return { schema_version: 3, start_radius: 6, timeout: 900, ...value, id: newRouteId(),
+    title: typeof value.title === 'string' && value.title ? value.title : 'Tuyến đã nhập', points };
+}

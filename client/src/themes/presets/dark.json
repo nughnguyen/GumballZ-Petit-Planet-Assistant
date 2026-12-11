@@ -1,0 +1,7 @@
+{
+  "name": "dark",
+  "bg": {"primary": "#17141f", "secondary": "#1f1a2b", "tertiary": "#2a2338", "hover": "#342b47", "active": "#40355a", "chrome": "#1f1a2b", "elevated": "#262033", "log": "#17141f"},
+  "text": {"primary": "#fff6e5", "secondary": "#e8dcc3", "tertiary": "#cbbfa3", "muted": "#b8ab90"},
+  "border": {"default": "#fff6e5", "strong": "#fff6e5", "chrome": "#fff6e5"},
+  "shadow": {"sm": "2px 2px 0 #000000", "md": "4px 4px 0 #000000", "lg": "6px 6px 0 #000000"}
+}

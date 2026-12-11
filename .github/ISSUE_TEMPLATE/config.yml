@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Zalo hỗ trợ / Zalo support"
+    url: https://zalo.me/0388205003
+    about: "Hỏi đáp sử dụng và góp ý / Usage questions and feedback"
+  - name: "Hướng dẫn sử dụng & FAQ / User Manual & FAQ"
+    url: https://github.com/nughnguyen/GumballZ-Petit-Planet-Assistant/blob/main/docs/vi/manual/faq.md
+    about: "Khắc phục sự cố và cấu hình (English: docs/en-us/manual/faq.md)"

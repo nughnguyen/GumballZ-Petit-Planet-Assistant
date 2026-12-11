@@ -1,0 +1,149 @@
+import { invoke } from '@tauri-apps/api/core';
+import { useAppStore } from '@/stores/appStore';
+import { useExplorationStore } from '@/services/explorationService';
+import { getCurrentLogFileName, loggers } from './logger';
+import {
+  VALID_LOG_RETENTION_DAYS,
+  formatStorageBytes,
+} from './storagePolicy';
+
+export {
+  DEFAULT_LOG_RETENTION_DAYS,
+  VALID_LOG_RETENTION_DAYS,
+  resolveLogRetentionPolicy,
+  formatStorageBytes,
+} from './storagePolicy';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const BUDGET_TRIM_COOLDOWN_MS = 10 * 60 * 1000;
+let cleaningLogs = false;
+let cleaningCache = false;
+let lastBudgetTrimAt = 0;
+
+export interface StorageUsageReport {
+  logsBytes: number;
+  visionBytes: number;
+  onErrorBytes: number;
+  cacheBytes: number;
+  webviewTotalBytes: number;
+  webviewCacheBytes: number;
+  webviewRuntimeBytes: number;
+  webviewRuntimeInUse: boolean;
+  webviewCleanupScheduled: boolean;
+}
+
+export interface CacheCleanupResult {
+  deletedFiles: number;
+  freedBytes: number;
+  webviewCleanupScheduled: boolean;
+}
+
+export interface CleanupStats {
+  deletedFiles: number;
+  freedBytes: number;
+}
+
+/**
+ * 定期按时间策略 + 分区容量上限清理日志与调试截图。
+ * 即便 `logRetentionDays === 0`（保留全部），后端仍会执行容量上限兜底以防止磁盘被调试产物写满。
+ */
+export async function cleanupExpiredLogs() {
+  const state = useAppStore.getState();
+  const now = Date.now();
+  const elapsed = now - state.lastLogCleanupAt;
+  const isValidDays = (VALID_LOG_RETENTION_DAYS as readonly number[]).includes(
+    state.logRetentionDays,
+  );
+  if (
+    cleaningLogs ||
+    !isValidDays ||
+    (elapsed >= 0 && elapsed < DAY_MS) ||
+    state.instances.some((instance) => instance.isRunning) ||
+    useExplorationStore.getState().enabled
+  ) {
+    return;
+  }
+  cleaningLogs = true;
+  try {
+    const deleted = await invoke<number>('cleanup_expired_logs', {
+      retentionDays: state.logRetentionDays,
+      excludeFileName: getCurrentLogFileName(),
+    });
+    state.setLastLogCleanupAt(now);
+    lastBudgetTrimAt = now;
+    loggers.app.info('Bảo trì định kỳ nhật ký và sản phẩm gỡ lỗi hoàn thành, số tệp dọn:', deleted);
+  } catch (error) {
+    loggers.app.warn('Bảo trì định kỳ nhật ký và sản phẩm gỡ lỗi thất bại:', error);
+  } finally {
+    cleaningLogs = false;
+  }
+}
+
+/**
+ * 仅按分区容量上限裁剪超标日志与调试产物（不受 24 小时按天清理冷却限制）。
+ * 适用于任务结束回到空闲或每小时巡检时及时回收单日暴涨的底层备份日志。
+ */
+export async function trimLogBudgets() {
+  const state = useAppStore.getState();
+  const now = Date.now();
+  const elapsed = now - lastBudgetTrimAt;
+  if (
+    cleaningLogs ||
+    (elapsed >= 0 && elapsed < BUDGET_TRIM_COOLDOWN_MS) ||
+    state.instances.some((instance) => instance.isRunning) ||
+    useExplorationStore.getState().enabled
+  ) {
+    return;
+  }
+  cleaningLogs = true;
+  try {
+    const stats = await invoke<CleanupStats>('trim_log_budgets', {
+      excludeFileName: getCurrentLogFileName(),
+    });
+    lastBudgetTrimAt = now;
+    if (stats.deletedFiles > 0) {
+      loggers.app.info(
+        `Cắt giới hạn dung lượng nhật ký hoàn thành: xóa ${stats.deletedFiles} tệp, giải phóng ${formatStorageBytes(stats.freedBytes)}`,
+      );
+    }
+  } catch (error) {
+    loggers.app.warn('Cắt giới hạn dung lượng nhật ký thất bại:', error);
+  } finally {
+    cleaningLogs = false;
+  }
+}
+
+/**
+ * 定期清理 `cache/` 下的孤立更新包、过期临时下载文件与旧 ETag 缓存。
+ * 传入待安装更新包路径以保护尚未安装的更新。
+ */
+export async function cleanupOrphanCache(pendingUpdatePath?: string | null) {
+  const state = useAppStore.getState();
+  const now = Date.now();
+  const elapsed = now - state.lastCacheCleanupAt;
+  if (
+    cleaningCache ||
+    (elapsed >= 0 && elapsed < DAY_MS) ||
+    state.downloadStatus === 'downloading' ||
+    state.installStatus === 'installing'
+  ) {
+    return;
+  }
+  cleaningCache = true;
+  try {
+    const result = await invoke<CacheCleanupResult>('cleanup_cache_artifacts', {
+      pendingUpdatePath: pendingUpdatePath || null,
+      forceManual: false,
+    });
+    state.setLastCacheCleanupAt(now);
+    if (result.deletedFiles > 0) {
+      loggers.app.info(
+        `Dọn bộ đệm mồ côi hoàn thành: xóa ${result.deletedFiles} tệp, giải phóng ${formatStorageBytes(result.freedBytes)}`,
+      );
+    }
+  } catch (error) {
+    loggers.app.warn('Dọn bộ đệm mồ côi thất bại:', error);
+  } finally {
+    cleaningCache = false;
+  }
+}
